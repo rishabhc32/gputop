@@ -1,0 +1,6 @@
+module CPrivateAPIs {
+  header "IOReport.h"
+  header "SMC.h"
+  header "ResponsibleProcess.h"
+  export *
+}

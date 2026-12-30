@@ -1,0 +1,3 @@
+import GPUTopKit
+
+GPUTop.main()
