@@ -5,6 +5,12 @@ public enum GPUTop {
   /// The length of the first interval, which is short so that the first frame appears quickly.
   private static let firstInterval = 0.25
 
+  /// How often to draw all rows, even those that didn't change.
+  ///
+  /// Some apps restore a hidden terminal by replaying its latest output. Labels never change, so
+  /// they'd be missing from it if they were only drawn once.
+  private static let fullRedrawInterval = Duration.seconds(5)
+
   public static func main() {
     do {
       try run(Options(parsing: CommandLine.arguments.dropFirst()))
@@ -46,6 +52,7 @@ public enum GPUTop {
     let clock = SuspendingClock()
     var nextSampleTime = clock.now + .seconds(app.refreshInterval)
     var previousFrame: Canvas?
+    var nextFullRedrawTime = clock.now + fullRedrawInterval
     while !app.shouldQuit {
       // Without a run loop, nothing else releases what the system frameworks autorelease.
       autoreleasepool {
@@ -54,7 +61,11 @@ public enum GPUTop {
         }
         let size = Terminal.size
         let frame = app.draw(width: size.width, height: size.height)
-        Terminal.write(frame.render(replacing: previousFrame))
+        let redrawsAllRows = clock.now >= nextFullRedrawTime
+        if redrawsAllRows {
+          nextFullRedrawTime = clock.now + fullRedrawInterval
+        }
+        Terminal.write(frame.render(replacing: previousFrame, redrawsAllRows: redrawsAllRows))
         previousFrame = frame
 
         let previousInterval = app.refreshInterval

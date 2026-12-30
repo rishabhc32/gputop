@@ -56,7 +56,10 @@ struct Canvas {
   }
 
   /// Returns the escape sequences and text that turn the previous frame into this one.
-  func render(replacing previous: Canvas?) -> String {
+  ///
+  /// - Parameter redrawsAllRows: Whether to include rows that didn't change, in case the terminal
+  ///   has lost them.
+  func render(replacing previous: Canvas?, redrawsAllRows: Bool = false) -> String {
     let previousRows = previous?.width == width ? previous?.rows : nil
     let canReuse = previousRows?.count == height
 
@@ -65,8 +68,10 @@ struct Canvas {
     if !canReuse {
       output += "\u{1B}[0m\u{1B}[2J"
     }
-    for (index, row) in rows.enumerated() where !canReuse || row != previousRows?[index] {
-      output += "\u{1B}[\(index + 1);1H" + render(row)
+    for (index, row) in rows.enumerated() {
+      if redrawsAllRows || !canReuse || row != previousRows?[index] {
+        output += "\u{1B}[\(index + 1);1H" + render(row)
+      }
     }
     return output + "\u{1B}[0m\u{1B}[?2026l"
   }

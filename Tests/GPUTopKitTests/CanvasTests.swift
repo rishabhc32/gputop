@@ -39,4 +39,13 @@ struct CanvasTests {
     #expect(!output.contains("one"))
     #expect(second.render(replacing: Canvas(width: 4, height: 2)).contains("one"))
   }
+
+  @Test func redrawsAllRowsWithoutClearingTheScreen() {
+    var canvas = Canvas(width: 3, height: 1)
+    canvas.write("one", column: 0, row: 0)
+
+    let output = canvas.render(replacing: canvas, redrawsAllRows: true)
+    #expect(output.contains("one"))
+    #expect(!output.contains("\u{1B}[2J"))
+  }
 }
