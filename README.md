@@ -52,3 +52,7 @@ A Swift package. `make test` runs the unit tests and `make format` applies Apple
 | `Sources/GPUTopKit/Terminal` | Draws styled text and decodes keys |
 | `Sources/GPUTopKit/Interface` | The views, and what each key does |
 | `Sources/CPrivateAPIs` | C declarations of the private Apple APIs |
+
+## License
+
+[MIT](LICENSE)
